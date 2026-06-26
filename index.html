@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Daily reading</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0F6E56">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  :root{
+    --surface-0:#F1EFE8; --surface-1:#FFFFFF; --surface-2:#FFFFFF;
+    --text-primary:#2C2C2A; --text-secondary:#5F5E5A; --text-muted:#888780;
+    --border:#E3E1D8; --border-strong:#D3D1C7;
+    --radius:10px;
+    --teal-50:#E1F5EE; --teal-600:#0F6E56; --teal-800:#085041; --teal-900:#04342C;
+    --coral-50:#FAECE7; --coral-600:#993C1D; --coral-800:#712B13; --coral-900:#4A1B0C;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --surface-0:#1C1C1A; --surface-1:#27272400; --surface-2:#2C2C2A;
+      --text-primary:#F1EFE8; --text-secondary:#B4B2A9; --text-muted:#888780;
+      --border:#444441; --border-strong:#5F5E5A;
+      --teal-50:#085041; --teal-600:#5DCAA5; --teal-800:#E1F5EE; --teal-900:#FFFFFF;
+      --coral-50:#712B13; --coral-600:#F0997B; --coral-800:#FAECE7; --coral-900:#FFFFFF;
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  body{
+    margin:0; background:var(--surface-0); color:var(--text-primary);
+    min-height:100vh; padding:20px 16px 40px;
+  }
+  .wrap{max-width:480px; margin:0 auto;}
+  .top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:18px;}
+  .day{font-size:13px; color:var(--text-muted); letter-spacing:.02em;}
+  .streak{font-size:13px; color:var(--text-secondary);}
+  .streak b{color:var(--text-primary); font-weight:500;}
+
+  .focus-card{
+    border-radius:16px; padding:22px 20px 20px; margin-bottom:16px;
+    transition:background .2s ease;
+  }
+  .focus-card.tech{background:var(--teal-50);}
+  .focus-card.comms{background:var(--coral-50);}
+  .focus-eyebrow{font-size:12px; font-weight:500; letter-spacing:.03em; text-transform:uppercase; margin:0 0 6px;}
+  .focus-card.tech .focus-eyebrow{color:var(--teal-600);}
+  .focus-card.comms .focus-eyebrow{color:var(--coral-600);}
+  .focus-title{font-size:21px; font-weight:500; margin:0 0 4px; line-height:1.25;}
+  .focus-card.tech .focus-title{color:var(--teal-900);}
+  .focus-card.comms .focus-title{color:var(--coral-900);}
+  .focus-sub{font-size:14px; margin:0; line-height:1.4;}
+  .focus-card.tech .focus-sub{color:var(--teal-800);}
+  .focus-card.comms .focus-sub{color:var(--coral-800);}
+
+  .sources{display:flex; flex-direction:column; gap:8px; margin-top:14px;}
+  .source-link{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--surface-2); border:0.5px solid var(--border);
+    border-radius:var(--radius); padding:13px 14px;
+    text-decoration:none; color:var(--text-primary);
+  }
+  .source-link:active{background:var(--border); transform:scale(.98);}
+  .source-name{font-size:15px; font-weight:500;}
+  .source-tag{font-size:12px; color:var(--text-muted); display:block; margin-top:1px; font-weight:400;}
+  .chev{color:var(--text-muted); font-size:18px;}
+
+  .section-label{font-size:13px; color:var(--text-muted); margin:24px 0 8px; font-weight:500;}
+
+  .checklist{display:flex; flex-direction:column; gap:6px;}
+  .check-row{
+    display:flex; align-items:center; gap:10px;
+    background:var(--surface-2); border:0.5px solid var(--border);
+    border-radius:var(--radius); padding:11px 14px; cursor:pointer;
+  }
+  .check-row.done{opacity:.55;}
+  .box{
+    width:20px; height:20px; border-radius:6px; border:1.5px solid var(--border-strong);
+    flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:13px;
+  }
+  .check-row.done .box{background:var(--text-primary); border-color:var(--text-primary); color:var(--surface-0);}
+  .check-text{font-size:14px; flex:1;}
+  .check-row.done .check-text{text-decoration:line-through;}
+
+  .footer-note{font-size:12px; color:var(--text-muted); text-align:center; margin-top:28px; line-height:1.5;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <span class="day" id="dayLabel">Loading…</span>
+    <span class="streak" id="streakLabel"></span>
+  </div>
+
+  <div class="focus-card" id="focusCard">
+    <p class="focus-eyebrow" id="focusEyebrow">Today's focus</p>
+    <p class="focus-title" id="focusTitle">—</p>
+    <p class="focus-sub" id="focusSub">—</p>
+  </div>
+
+  <div class="sources" id="sources"></div>
+
+  <p class="section-label">Mark as read</p>
+  <div class="checklist" id="checklist"></div>
+
+  <p class="footer-note">Tech on Mon · Wed · Thu &middot; comms on Tue · Fri &middot; rest on weekends</p>
+</div>
+
+<script>
+const SCHEDULE = {
+  0: null,
+  1: {type:'tech',   title:'Tech day',  sub:'Skim Hacker News + read one engineering post.',
+      sources:[
+        {name:'Hacker News', tag:'front page, 10 min', url:'https://news.ycombinator.com/'},
+        {name:'TLDR newsletter', tag:'check inbox', url:'https://tldr.tech/'}
+      ]},
+  2: {type:'comms', title:'Communication day', sub:'One HBR piece on workplace communication.',
+      sources:[
+        {name:'Harvard Business Review', tag:'communication topic', url:'https://hbr.org/topic/subject/communication'}
+      ]},
+  3: {type:'tech', title:'Tech day', sub:'Read one post from an engineering blog.',
+      sources:[
+        {name:"Martin Fowler's blog", tag:'architecture, design', url:'https://martinfowler.com/'},
+        {name:'Hacker News', tag:'front page, 10 min', url:'https://news.ycombinator.com/'}
+      ]},
+  4: {type:'tech', title:'Tech day', sub:'TLDR newsletter + skim Hacker News.',
+      sources:[
+        {name:'TLDR newsletter', tag:'check inbox', url:'https://tldr.tech/'},
+        {name:'Hacker News', tag:'front page, 10 min', url:'https://news.ycombinator.com/'}
+      ]},
+  5: {type:'comms', title:'Communication day', sub:'One First Round Review piece.',
+      sources:[
+        {name:'First Round Review', tag:'workplace, leadership', url:'https://review.firstround.com/'}
+      ]},
+  6: null
+};
+
+const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const today = new Date();
+const dow = today.getDay();
+const plan = SCHEDULE[dow];
+
+document.getElementById('dayLabel').textContent = dayNames[dow] + ' · ' + today.toLocaleDateString(undefined, {month:'short', day:'numeric'});
+
+const card = document.getElementById('focusCard');
+const eyebrow = document.getElementById('focusEyebrow');
+const titleEl = document.getElementById('focusTitle');
+const subEl = document.getElementById('focusSub');
+const sourcesEl = document.getElementById('sources');
+const checklistEl = document.getElementById('checklist');
+
+if(!plan){
+  card.classList.add('tech');
+  eyebrow.textContent = 'Rest day';
+  titleEl.textContent = 'No reading scheduled';
+  subEl.textContent = 'Weekends are off. Back to it Monday.';
+} else {
+  card.classList.add(plan.type);
+  eyebrow.textContent = plan.type === 'tech' ? 'Today: technical' : 'Today: communication';
+  titleEl.textContent = plan.title;
+  subEl.textContent = plan.sub;
+
+  plan.sources.forEach(s => {
+    const a = document.createElement('a');
+    a.href = s.url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.className = 'source-link';
+    a.innerHTML = `<span><span class="source-name">${s.name}</span><span class="source-tag">${s.tag}</span></span><span class="chev">›</span>`;
+    sourcesEl.appendChild(a);
+  });
+
+  const todayKey = 'read_' + today.toISOString().slice(0,10);
+  plan.sources.forEach((s, i) => {
+    const itemKey = todayKey + '_' + i;
+    const row = document.createElement('div');
+    row.className = 'check-row';
+    row.innerHTML = `<span class="box"></span><span class="check-text">${s.name}</span>`;
+    row.addEventListener('click', () => {
+      row.classList.toggle('done');
+      const box = row.querySelector('.box');
+      box.textContent = row.classList.contains('done') ? '✓' : '';
+      saveState(itemKey, row.classList.contains('done'));
+    });
+    if(getState(itemKey)){
+      row.classList.add('done');
+      row.querySelector('.box').textContent = '✓';
+    }
+    checklistEl.appendChild(row);
+  });
+}
+
+function getState(key){
+  try{ return JSON.parse(localStorage.getItem(key) || 'false'); }catch(e){ return false; }
+}
+function saveState(key, val){
+  try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){}
+}
+
+function computeStreak(){
+  let streak = 0;
+  for(let i=0; i<60; i++){
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const dKey = d.getDay();
+    const dPlan = SCHEDULE[dKey];
+    if(!dPlan){ if(i===0) continue; else continue; }
+    const dateKey = 'read_' + d.toISOString().slice(0,10);
+    const anyDone = dPlan.sources.some((s,idx) => getState(dateKey + '_' + idx));
+    if(anyDone){ streak++; }
+    else if(i===0){ continue; }
+    else { break; }
+  }
+  return streak;
+}
+const streak = computeStreak();
+document.getElementById('streakLabel').innerHTML = streak > 0 ? `<b>${streak}</b> day streak` : '';
+</script>
+</body>
+</html>
